@@ -5,7 +5,7 @@ Quick QR scanner for **EventPass** volunteers.
 ## Links
 - **Scanner Portal (Home):** `https://decentayman.github.io/eventpass-scanner/` *(Contains links to both scanners)*
 - **Entry Desk:** `https://decentayman.github.io/eventpass-scanner/attendeescanner.html`
-- **Certificate Desk:** `https://decentayman.github.io/eventpass-scanner/certificate-scanner.html`
+- **Certificate Desk:** `https://decentayman.github.io/eventpass-scanner/certificatescanner.html`
 
 ## How to Scan
 1. Open the portal link (or the direct link for your desk) on your phone browser.
