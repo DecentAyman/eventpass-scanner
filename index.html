@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventPass Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; background: #0f172a; color: #f8fafc; }
+    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    .modes { display: flex; gap: 8px; margin-bottom: 12px; }
+    button { flex: 1; padding: 10px; border: 0; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .active { background: #22c55e; color: #052e16; }
+    .inactive { background: #334155; color: #e2e8f0; }
+    #reader { width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+    .result { margin-top: 14px; padding: 14px; border-radius: 10px; display: none; }
+    .verified { background: #14532d; border: 1px solid #22c55e; display: block; }
+    .alert { background: #7f1d1d; border: 1px solid #ef4444; display: block; }
+    input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h2>EventPass Scanner</h2>
+
+  <div class="card">
+    <div class="modes">
+      <button id="btnEntry" class="active" onclick="setMode('entry')">Entry Scan</button>
+      <button id="btnCert" class="inactive" onclick="setMode('certificate')">Certificate Scan</button>
+    </div>
+
+    <div id="reader"></div>
+
+    <input id="manualToken" type="text" placeholder="Or paste Token Hash to test manually..." />
+    <button style="margin-top: 8px; width: 100%; background: #38bdf8; color: #082f49;" onclick="verifyToken(document.getElementById('manualToken').value)">
+      Check Token
+    </button>
+
+    <div id="resultBox" class="result"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzfvL01OX9r9hnHtkf60jxq4FohyR9LazRX3S_wQq0lx1wHsVR-c70c0MCH4TANX1Yc/exec";
+    let currentMode = "entry";
+    let lastScanned = "";
+    let lastScanTime = 0;
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("btnEntry").className = mode === "entry" ? "active" : "inactive";
+      document.getElementById("btnCert").className = mode === "certificate" ? "active" : "inactive";
+    }
+
+    async function verifyToken(rawToken) {
+      const token = (rawToken || "").trim();
+      const box = document.getElementById("resultBox");
+      if (!token) return;
+
+      box.className = "result verified";
+      box.innerHTML = "Verifying...";
+
+      try {
+        const url = `${API_URL}?token=${encodeURIComponent(token)}&mode=${encodeURIComponent(currentMode)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const isOk = data.status === "VERIFIED";
+        box.className = `result ${isOk ? "verified" : "alert"}`;
+        box.innerHTML = `
+          <strong>${data.status}: ${data.message}</strong><br/>
+          ${data.name ? `Name: ${data.name} (${data.studentId || ""})<br/>` : ""}
+          ${data.time ? `Logged: ${data.time}` : ""}
+        `;
+      } catch (err) {
+        box.className = "result alert";
+        box.innerHTML = `<strong>Error:</strong> Could not reach Web App API.`;
+      }
+    }
+
+    const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: { width: 220, height: 220 } }, false);
+    scanner.render((decodedText) => {
+      const now = Date.now();
+      if (decodedText === lastScanned && now - lastScanTime < 2500) return;
+      lastScanned = decodedText;
+      lastScanTime = now;
+      verifyToken(decodedText);
+    });
+  </script>
+</body>
+</html>
