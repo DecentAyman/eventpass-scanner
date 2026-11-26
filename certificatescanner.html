@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventPass — Certificate Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container { max-width: 440px; margin: 0 auto; }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+    .caption { margin: 6px 0 14px; font-size: 0.85rem; color: #64748b; }
+    #reader {
+      width: 100%;
+      min-height: 240px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      background: #0f172a;
+    }
+    .out {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .out.good { display: block; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; }
+    .out.warn { display: block; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; }
+    .out.bad { display: block; background: #fef2f2; border: 1px solid #ef4444; color: #991b1b; }
+    .fallback { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+    .fallback input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .fallback button {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 0;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header-row">
+        <h1>EventPass Certificate Mode</h1>
+        <span class="pill">Certificate Scanner</span>
+      </div>
+      <p class="caption">Scan attendee's ready QR pass to mark certificate as collected.</p>
+
+      <div id="reader"></div>
+      <div id="outBox" class="out"></div>
+
+      <div class="fallback">
+        <input id="codeField" type="text" placeholder="Paste token hash if camera isn't used" />
+        <button onclick="checkCode(document.getElementById('codeField').value)">Mark Collected</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzfvL01OX9r9hnHtkf60jxq4FohyR9LazRX3S_wQq0lx1wHsVR-c70c0MCH4TANX1Yc/exec";
+    const SCAN_MODE = "certificate";
+    let lastVal = "";
+    let lastTs = 0;
+
+    async function checkCode(raw) {
+      const token = (raw || "").trim();
+      const out = document.getElementById("outBox");
+      if (!token) return;
+
+      out.className = "out good";
+      out.textContent = "Updating certificate status...";
+
+      try {
+        const r = await fetch(`${API_URL}?token=${encodeURIComponent(token)}&mode=${encodeURIComponent(SCAN_MODE)}`);
+        const d = await r.json();
+        const style = d.status === "VERIFIED" ? "good" : d.status === "DUPLICATE" ? "warn" : "bad";
+        out.className = `out ${style}`;
+        out.innerHTML = `
+          <strong>${d.status}</strong>: ${d.message}
+          ${d.name ? `<br/>Attendee: ${d.name} (${d.studentId || "N/A"})` : ""}
+          ${d.time ? `<br/>Time: ${d.time}` : ""}
+        `;
+      } catch {
+        out.className = "out bad";
+        out.textContent = "Could not connect to verification service.";
+      }
+    }
+
+    const qrScanner = new Html5Qrcode("reader");
+    const scanConfig = { fps: 10, qrbox: { width: 220, height: 220 } };
+
+    function onScanSuccess(decoded) {
+      const now = Date.now();
+      if (decoded === lastVal && now - lastTs < 2500) return;
+      lastVal = decoded;
+      lastTs = now;
+      checkCode(decoded);
+    }
+
+    async function startBackCamera() {
+      try {
+        await qrScanner.start({ facingMode: "environment" }, scanConfig, onScanSuccess, () => {});
+      } catch (err) {
+        try {
+          const cameras = await Html5Qrcode.getCameras();
+          if (cameras && cameras.length) {
+            const backCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[cameras.length - 1];
+            await qrScanner.start(backCam.id, scanConfig, onScanSuccess, () => {});
+          }
+        } catch (fallbackErr) {
+          const out = document.getElementById("outBox");
+          out.className = "out bad";
+          out.textContent = "Camera access failed or was blocked.";
+        }
+      }
+    }
+
+    startBackCamera();
+  </script>
+</body>
+</html>
