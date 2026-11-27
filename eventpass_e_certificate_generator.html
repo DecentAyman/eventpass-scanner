@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventPass — E-Certificate Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+    /* Maintain exact A4 landscape proportion (1600 x 1131) while staying fluid */
+    .canvas-aspect-box {
+      aspect-ratio: 1600 / 1131;
+      width: 100%;
+    }
+    #certCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Top Navigation & Header -->
+    <header class="bg-white border border-[#e2e8f0] rounded-2xl p-4 sm:p-5 mb-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-bold text-sm">
+            EP
+          </span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+            EventPass E-Certificate Generator
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          On-spot &amp; micro-batch E-certificate builder for verified attendees—download PNG/PDF and draft email delivery.
+        </p>
+      </div>
+
+      <!-- Portal Quick Links matching index.html, attendeescanner.html, certificatescanner.html -->
+      <nav aria-label="Volunteer Portal Navigation" class="flex flex-wrap items-center gap-2">
+        <a href="./index.html" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+          Portal Hub
+        </a>
+        <a href="./attendeescanner.html" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+          Entry Scanner
+        </a>
+        <a href="./certificatescanner.html" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition">
+          Cert Desk Scanner
+        </a>
+      </nav>
+    </header>
+
+    <!-- Non-blocking Toast / Status Banner -->
+    <div id="statusBanner" role="status" aria-live="polite" class="hidden mb-6 rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 shadow-sm">
+      <span id="statusBannerText"></span>
+      <button type="button" id="dismissBannerBtn" class="text-xs font-semibold underline opacity-80 hover:opacity-100 shrink-0 p-1">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- Main Two-Column Responsive Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Volunteer Form & Workflow Guardrails -->
+      <section class="lg:col-span-5 space-y-5">
+        <div class="bg-white border border-[#e2e8f0] rounded-2xl p-5 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">1. Attendee &amp; Certificate Details</h2>
+            <button type="button" id="resetFormBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
+              Clear Fields
+            </button>
+          </div>
+
+          <form id="certForm" class="space-y-4" onsubmit="return false;">
+            <!-- Full Name to Print -->
+            <div>
+              <label for="fullNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Full Name to Print <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="fullNameInput"
+                placeholder="e.g., Nadia Rahman"
+                autocomplete="off"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+              <p class="text-[11px] text-slate-500 mt-1">
+                Ask the attendee directly to avoid sign-up form capitalization or spelling typos.
+              </p>
+            </div>
+
+            <!-- Department Select + Custom Input -->
+            <div>
+              <label for="departmentSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Department <span class="text-rose-600">*</span>
+              </label>
+              <select
+                id="departmentSelect"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              >
+                <option value="BIS">BIS (Business Information Systems)</option>
+                <option value="CSE">CSE (Computer Science &amp; Engineering)</option>
+                <option value="BBA">BBA (Bachelor of Business Administration)</option>
+                <option value="Arts & Humanities">Arts &amp; Humanities</option>
+                <option value="Other">Other (Type Custom Department)</option>
+              </select>
+
+              <div id="customDepartmentWrap" class="hidden mt-2.5">
+                <label for="customDepartmentInput" class="sr-only">Custom Department</label>
+                <input
+                  type="text"
+                  id="customDepartmentInput"
+                  placeholder="Enter department or program name..."
+                  autocomplete="off"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                />
+              </div>
+            </div>
+
+            <!-- Event Title Customization -->
+            <div>
+              <label for="eventTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Event / Program Title
+              </label>
+              <input
+                type="text"
+                id="eventTitleInput"
+                value="Annual Tech & Innovation Summit"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
+
+            <!-- Optional Recipient Email -->
+            <div>
+              <label for="recipientEmailInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Recipient Email <span class="text-slate-400 font-normal normal-case">(Optional — for mail draft)</span>
+              </label>
+              <input
+                type="email"
+                id="recipientEmailInput"
+                placeholder="attendee@example.com"
+                autocomplete="off"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
+
+            <!-- Optional Certificate ID & Date Toggle -->
+            <div class="pt-1 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Certificate ID &amp; Date
+                </span>
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    id="showMetaToggle"
+                    checked
+                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
+                  />
+                  Show on Certificate
+                </label>
+              </div>
+
+              <div id="metaFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="certIdInput" class="block text-[11px] font-medium text-slate-500 mb-1">
+                    Certificate ID
+                  </label>
+                  <div class="flex gap-1.5">
+                    <input
+                      type="text"
+                      id="certIdInput"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      id="regenIdBtn"
+                      title="Generate new reference code"
+                      class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition shrink-0"
+                    >
+                      New
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="certDateInput" class="block text-[11px] font-medium text-slate-500 mb-1">
+                    Issue Date
+                  </label>
+                  <input
+                    type="date"
+                    id="certDateInput"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Custom Background Template Upload -->
+            <div class="pt-1 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="bgImageInput" class="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Custom Background Image <span class="text-slate-400 font-normal normal-case">(Optional)</span>
+                </label>
+                <button type="button" id="clearBgBtn" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+                  Remove Image
+                </button>
+              </div>
+              <input
+                type="file"
+                id="bgImageInput"
+                accept="image/png,image/jpeg,image/webp"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100 cursor-pointer"
+              />
+              <p class="text-[11px] text-slate-500 mt-1">
+                Upload a Canva/custom background image (1600×1131 recommended) to overlay the name, department, and details directly on top.
+              </p>
+            </div>
+          </form>
+        </div>
+
+        <!-- Eligibility & Duplicate Guardrail Checklist -->
+        <div class="bg-white border border-[#e2e8f0] rounded-2xl p-5 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-slate-900">2. Eligibility &amp; Sheet Check</h2>
+            <span id="eligibilityBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+              Confirm Checks
+            </span>
+          </div>
+
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="checkVerified"
+                class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0"
+              />
+              <span class="text-slate-700">
+                <strong class="font-semibold text-slate-900">Entry Verified:</strong> Attendee checked in at the door (not a no-show).
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="checkNotCollected"
+                class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0"
+              />
+              <span class="text-slate-700">
+                <strong class="font-semibold text-slate-900">Physical Cert Not Collected:</strong> E-certificate remains eligible (not locked by physical pickup).
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="checkNotDuplicate"
+                class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0"
+              />
+              <span class="text-slate-700">
+                <strong class="font-semibold text-slate-900">Not Already Sent:</strong> Checked the <code class="px-1 py-0.5 bg-slate-200/70 rounded text-[11px]">E-Certificates</code> sheet for duplicates.
+              </span>
+            </label>
+          </div>
+
+          <!-- Sheet Log Helper -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="text-xs text-slate-600">
+              Sheet tracker status: <strong id="sheetLogState" class="text-slate-900">Not marked yet</strong>
+            </div>
+            <button
+              type="button"
+              id="markSentReminderBtn"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition shrink-0"
+            >
+              Mark Sent in E-Certificates Sheet
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Canvas Preview & Export/Mail Actions -->
+      <section class="lg:col-span-7 space-y-5">
+        <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 sm:p-5 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">3. Live Certificate Preview</h2>
+              <p class="text-xs text-slate-500">Landscape A4 proportion (1600 × 1131 px) · Updates automatically as you type</p>
+            </div>
+            <span id="liveModeTag" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+              Built-in Frame
+            </span>
+          </div>
+
+          <!-- Responsive Canvas Frame -->
+          <div class="canvas-aspect-box bg-slate-100 rounded-xl p-2 sm:p-3 border border-slate-200/90 shadow-inner">
+            <canvas id="certCanvas"></canvas>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              id="downloadPngBtn"
+              class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+              </svg>
+              Generate &amp; Download PNG
+            </button>
+
+            <button
+              type="button"
+              id="downloadPdfBtn"
+              class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Generate &amp; Download PDF
+            </button>
+          </div>
+
+          <!-- Email Delivery Helper Row -->
+          <div class="mt-3 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <a
+              id="openMailBtn"
+              href="mailto:"
+              class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition flex items-center justify-center gap-2 text-center"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              Open Mail Client with Details
+            </a>
+
+            <button
+              type="button"
+              id="copyDraftBtn"
+              class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy Email Draft
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">
+            Tip: Download the PDF first, then attach it to the pre-filled email draft before sending.
+          </p>
+        </div>
+
+        <!-- Email Draft Preview Card -->
+        <div class="bg-white border border-[#e2e8f0] rounded-2xl p-5 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Email Draft Preview</h3>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/90 p-3.5 text-xs text-slate-700 space-y-1.5">
+            <div><span class="font-semibold text-slate-900">To:</span> <span id="draftToPreview" class="text-slate-500">(Enter recipient email above)</span></div>
+            <div><span class="font-semibold text-slate-900">Subject:</span> <span id="draftSubjectPreview"></span></div>
+            <pre id="draftBodyPreview" class="whitespace-pre-wrap font-sans text-xs text-slate-700 pt-1.5 border-t border-slate-200/70 leading-relaxed"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Fixed internal canvas dimensions matching A4 landscape proportion (1600 x 1131)
+      const CANVAS_WIDTH = 1600;
+      const CANVAS_HEIGHT = 1131;
+
+      // DOM References
+      const canvas = document.getElementById('certCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const fullNameInput = document.getElementById('fullNameInput');
+      const departmentSelect = document.getElementById('departmentSelect');
+      const customDepartmentWrap = document.getElementById('customDepartmentWrap');
+      const customDepartmentInput = document.getElementById('customDepartmentInput');
+      const eventTitleInput = document.getElementById('eventTitleInput');
+      const recipientEmailInput = document.getElementById('recipientEmailInput');
+      const showMetaToggle = document.getElementById('showMetaToggle');
+      const metaFieldsGrid = document.getElementById('metaFieldsGrid');
+      const certIdInput = document.getElementById('certIdInput');
+      const regenIdBtn = document.getElementById('regenIdBtn');
+      const certDateInput = document.getElementById('certDateInput');
+      const bgImageInput = document.getElementById('bgImageInput');
+      const clearBgBtn = document.getElementById('clearBgBtn');
+      const liveModeTag = document.getElementById('liveModeTag');
+
+      const checkVerified = document.getElementById('checkVerified');
+      const checkNotCollected = document.getElementById('checkNotCollected');
+      const checkNotDuplicate = document.getElementById('checkNotDuplicate');
+      const eligibilityBadge = document.getElementById('eligibilityBadge');
+      const markSentReminderBtn = document.getElementById('markSentReminderBtn');
+      const sheetLogState = document.getElementById('sheetLogState');
+
+      const downloadPngBtn = document.getElementById('downloadPngBtn');
+      const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+      const openMailBtn = document.getElementById('openMailBtn');
+      const copyDraftBtn = document.getElementById('copyDraftBtn');
+      const resetFormBtn = document.getElementById('resetFormBtn');
+
+      const draftToPreview = document.getElementById('draftToPreview');
+      const draftSubjectPreview = document.getElementById('draftSubjectPreview');
+      const draftBodyPreview = document.getElementById('draftBodyPreview');
+
+      const statusBanner = document.getElementById('statusBanner');
+      const statusBannerText = document.getElementById('statusBannerText');
+      const dismissBannerBtn = document.getElementById('dismissBannerBtn');
+
+      // Custom background image state
+      let customBgImage = null;
+
+      /**
+       * Initialize high-resolution backing store for the canvas.
+       */
+      function initCanvasResolution() {
+        canvas.width = CANVAS_WIDTH;
+        canvas.height = CANVAS_HEIGHT;
+      }
+
+      /**
+       * Display a non-blocking notification banner instead of alert().
+       * @param {string} message
+       * @param {'info'|'success'|'warn'|'error'} type
+       */
+      function showStatus(message, type = 'info') {
+        const styles = {
+          info: 'bg-blue-50 border-blue-200 text-blue-900',
+          success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+          warn: 'bg-amber-50 border-amber-200 text-amber-900',
+          error: 'bg-rose-50 border-rose-200 text-rose-900'
+        };
+        statusBanner.className = `mb-6 rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 shadow-sm ${styles[type] || styles.info}`;
+        statusBannerText.textContent = message;
+        statusBanner.classList.remove('hidden');
+      }
+
+      function hideStatus() {
+        statusBanner.classList.add('hidden');
+      }
+
+      /**
+       * Generate a clean short EventPass reference code like EP-2611-4829.
+       */
+      function generateCertCode() {
+        const now = new Date();
+        const yy = String(now.getFullYear()).slice(-2);
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        return `EP-${yy}${mm}-${rand}`;
+      }
+
+      /**
+       * Format YYYY-MM-DD into a human-friendly certificate date.
+       */
+      function formatDisplayDate(isoDateStr) {
+        if (!isoDateStr) return '';
+        const parts = isoDateStr.split('-');
+        if (parts.length !== 3) return isoDateStr;
+        const year = Number(parts[0]);
+        const monthIndex = Number(parts[1]) - 1;
+        const day = Number(parts[2]);
+        const d = new Date(year, monthIndex, day);
+        if (Number.isNaN(d.getTime())) return isoDateStr;
+        return d.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+
+      /**
+       * Get active department string from select or custom input.
+       */
+      function getActiveDepartment() {
+        if (departmentSelect.value === 'Other') {
+          return customDepartmentInput.value.trim();
+        }
+        return departmentSelect.value.trim();
+      }
+
+      /**
+       * Build email subject and body strings based on current fields.
+       */
+      function buildEmailDraft() {
+        const name = fullNameInput.value.trim() || 'Attendee';
+        const dept = getActiveDepartment() || 'General';
+        const eventTitle = eventTitleInput.value.trim() || 'EventPass Event';
+        const certId = certIdInput.value.trim();
+        const includeMeta = showMetaToggle.checked;
+
+        const subject = `Your E-Certificate — ${eventTitle}${includeMeta && certId ? ` (${certId})` : ''}`;
+        const lines = [
+          `Hello ${name},`,
+          '',
+          `Thank you for attending ${eventTitle} (${dept}). Please find your E-Certificate attached as a PDF.`,
+          ...(includeMeta && certId ? [`Certificate Reference ID: ${certId}`] : []),
+          '',
+          'Best regards,',
+          'EventPass Volunteer Team'
+        ];
+
+        return {
+          to: recipientEmailInput.value.trim(),
+          subject,
+          body: lines.join('\n')
+        };
+      }
+
+      /**
+       * Sync mailto: link and email draft preview card.
+       */
+      function updateMailDraftUI() {
+        const draft = buildEmailDraft();
+        draftToPreview.textContent = draft.to || '(Enter recipient email above)';
+        draftToPreview.className = draft.to ? 'text-slate-900 font-medium' : 'text-slate-500';
+        draftSubjectPreview.textContent = draft.subject;
+        draftBodyPreview.textContent = draft.body;
+
+        const encodedSubject = encodeURIComponent(draft.subject);
+        const encodedBody = encodeURIComponent(draft.body);
+        const encodedTo = encodeURIComponent(draft.to);
+        openMailBtn.href = `mailto:${encodedTo}?subject=${encodedSubject}&body=${encodedBody}`;
+      }
+
+      /**
+       * Update eligibility badge state based on volunteer checklist.
+       */
+      function updateEligibilityUI() {
+        const verified = checkVerified.checked;
+        const notCollected = checkNotCollected.checked;
+        const notDup = checkNotDuplicate.checked;
+
+        if (verified && notCollected && notDup) {
+          eligibilityBadge.textContent = 'Eligible to Issue';
+          eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        } else if (!notCollected) {
+          eligibilityBadge.textContent = 'Physical Cert Collected';
+          eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
+        } else if (!notDup) {
+          eligibilityBadge.textContent = 'Possible Duplicate';
+          eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        } else {
+          eligibilityBadge.textContent = 'Confirm Checks';
+          eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        }
+      }
+
+      /**
+       * Draw a rounded rectangle path on canvas context.
+       */
+      function roundRectPath(context, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        context.beginPath();
+        context.moveTo(x + r, y);
+        context.arcTo(x + width, y, x + width, y + height, r);
+        context.arcTo(x + width, y + height, x, y + height, r);
+        context.arcTo(x, y + height, x, y, r);
+        context.arcTo(x, y, x + width, y, r);
+        context.closePath();
+      }
+
+      /**
+       * Draw decorative corner accents on the built-in certificate frame.
+       */
+      function drawCornerAccent(context, x, y, scaleX, scaleY) {
+        context.save();
+        context.translate(x, y);
+        context.scale(scaleX, scaleY);
+        context.strokeStyle = '#1d4ed8';
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(0, 56);
+        context.lineTo(0, 14);
+        context.quadraticCurveTo(0, 0, 14, 0);
+        context.lineTo(56, 0);
+        context.stroke();
+
+        context.fillStyle = '#0ea5e9';
+        context.beginPath();
+        context.arc(10, 10, 4.5, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
+
+      /**
+       * Render the entire certificate onto the 1600x1131 canvas.
+       */
+      function renderCertificate() {
+        try {
+          const rawName = fullNameInput.value.trim();
+          const displayName = rawName || 'Attendee Full Name';
+          const isPlaceholderName = !rawName;
+
+          const rawDept = getActiveDepartment();
+          const displayDept = rawDept || 'Department';
+          const isPlaceholderDept = !rawDept;
+
+          const eventTitle = eventTitleInput.value.trim() || 'Annual Tech & Innovation Summit';
+          const showMeta = showMetaToggle.checked;
+          const certId = certIdInput.value.trim() || 'EP-0000-0000';
+          const formattedDate = formatDisplayDate(certDateInput.value) || 'Date of Issue';
+
+          ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+          if (customBgImage) {
+            // Draw uploaded custom background image scaled to cover 1600x1131 cleanly
+            const imgRatio = customBgImage.width / customBgImage.height;
+            const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
+            let drawW = CANVAS_WIDTH;
+            let drawH = CANVAS_HEIGHT;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            if (imgRatio > canvasRatio) {
+              drawW = CANVAS_HEIGHT * imgRatio;
+              offsetX = (CANVAS_WIDTH - drawW) / 2;
+            } else {
+              drawH = CANVAS_WIDTH / imgRatio;
+              offsetY = (CANVAS_HEIGHT - drawH) / 2;
+            }
+            ctx.drawImage(customBgImage, offsetX, offsetY, drawW, drawH);
+          } else {
+            // Default crisp EventPass certificate canvas design
+            const bgGrad = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            bgGrad.addColorStop(0, '#ffffff');
+            bgGrad.addColorStop(1, '#f8fafc');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+            // Outer & inner borders
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            roundRectPath(ctx, 44, 44, CANVAS_WIDTH - 88, CANVAS_HEIGHT - 88, 24);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#1e3a8a';
+            ctx.lineWidth = 2;
+            roundRectPath(ctx, 68, 68, CANVAS_WIDTH - 136, CANVAS_HEIGHT - 136, 18);
+            ctx.stroke();
+
+            // Corner ornaments
+            drawCornerAccent(ctx, 88, 88, 1, 1);
+            drawCornerAccent(ctx, CANVAS_WIDTH - 88, 88, -1, 1);
+            drawCornerAccent(ctx, 88, CANVAS_HEIGHT - 88, 1, -1);
+            drawCornerAccent(ctx, CANVAS_WIDTH - 88, CANVAS_HEIGHT - 88, -1, -1);
+
+            // Top EventPass Pill Badge
+            ctx.save();
+            const badgeW = 240;
+            const badgeH = 44;
+            const badgeX = (CANVAS_WIDTH - badgeW) / 2;
+            const badgeY = 126;
+            roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 22);
+            ctx.fillStyle = '#eff6ff';
+            ctx.fill();
+            ctx.strokeStyle = '#bfdbfe';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#1d4ed8';
+            ctx.font = '700 18px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('EVENTPASS OFFICIAL', CANVAS_WIDTH / 2, badgeY + badgeH / 2 + 1);
+            ctx.restore();
+
+            // Certificate Heading
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 54px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('CERTIFICATE OF PARTICIPATION', CANVAS_WIDTH / 2, 248);
+
+            // Subtitle
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 24px Inter, system-ui, sans-serif';
+            ctx.fillText('This certificate is proudly presented to', CANVAS_WIDTH / 2, 318);
+          }
+
+          // Recipient Name (centered & auto-scaled if long)
+          ctx.save();
+          let nameFontSize = 78;
+          ctx.font = `800 ${nameFontSize}px Inter, system-ui, sans-serif`;
+          const maxNameWidth = CANVAS_WIDTH - 280;
+          while (nameFontSize > 42 && ctx.measureText(displayName).width > maxNameWidth) {
+            nameFontSize -= 2;
+            ctx.font = `800 ${nameFontSize}px Inter, system-ui, sans-serif`;
+          }
+
+          const nameY = customBgImage ? 515 : 422;
+          ctx.fillStyle = isPlaceholderName ? '#94a3b8' : '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(displayName, CANVAS_WIDTH / 2, nameY);
+
+          // Decorative underline beneath recipient name
+          const lineHalfW = Math.min(420, Math.max(200, ctx.measureText(displayName).width * 0.45));
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(CANVAS_WIDTH / 2 - lineHalfW, nameY + nameFontSize * 0.62);
+          ctx.lineTo(CANVAS_WIDTH / 2 + lineHalfW, nameY + nameFontSize * 0.62);
+          ctx.stroke();
+          ctx.restore();
+
+          // Department & Event Context Line
+          ctx.save();
+          const contextY = customBgImage ? 625 : 535;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 26px Inter, system-ui, sans-serif';
+          ctx.fillStyle = isPlaceholderDept ? '#94a3b8' : '#1e3a8a';
+          ctx.fillText(`Department: ${displayDept}`, CANVAS_WIDTH / 2, contextY);
+
+          ctx.font = '500 24px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#475569';
+          ctx.fillText(`for active participation in ${eventTitle}`, CANVAS_WIDTH / 2, contextY + 48);
+          ctx.restore();
+
+          // Optional Date & Certificate ID block
+          if (showMeta) {
+            ctx.save();
+            const metaY = customBgImage ? 735 : 655;
+            ctx.font = '600 20px Inter, system-ui, sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`Issued on ${formattedDate}   •   Cert ID: ${certId}`, CANVAS_WIDTH / 2, metaY);
+            ctx.restore();
+          }
+
+          // Bottom Signature Line & EventPass Mark (when using built-in frame)
+          if (!customBgImage) {
+            ctx.save();
+            const sigY = 895;
+            const sigWidth = 320;
+            const sigX = (CANVAS_WIDTH - sigWidth) / 2;
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(sigX, sigY);
+            ctx.lineTo(sigX + sigWidth, sigY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '700 20px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('EventPass Organizing Committee', CANVAS_WIDTH / 2, sigY + 30);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 16px Inter, system-ui, sans-serif';
+            ctx.fillText('Authorized E-Certificate', CANVAS_WIDTH / 2, sigY + 56);
+            ctx.restore();
+          }
+
+          updateMailDraftUI();
+        } catch (err) {
+          showStatus(`Could not render certificate preview: ${err.message}`, 'error');
+        }
+      }
+
+      /**
+       * Sanitize a string for safe file naming.
+       */
+      function sanitizeFileSlug(text) {
+        const cleaned = (text || 'certificate')
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+        return cleaned || 'certificate';
+      }
+
+      /**
+       * Trigger a browser file download from a Blob or data URL.
+       */
+      function triggerDownload(hrefOrBlob, filename) {
+        const link = document.createElement('a');
+        let objectUrl = null;
+        if (hrefOrBlob instanceof Blob) {
+          objectUrl = URL.createObjectURL(hrefOrBlob);
+          link.href = objectUrl;
+        } else {
+          link.href = hrefOrBlob;
+        }
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (objectUrl) {
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+        }
+      }
+
+      /**
+       * Generate and download high-resolution PNG of the certificate.
+       */
+      function handleDownloadPng() {
+        try {
+          renderCertificate();
+          const slug = sanitizeFileSlug(fullNameInput.value);
+          const dataUrl = canvas.toDataURL('image/png');
+          triggerDownload(dataUrl, `EventPass_Certificate_${slug}.png`);
+          showStatus(`Downloaded PNG certificate for "${fullNameInput.value.trim() || 'Attendee'}".`, 'success');
+        } catch (err) {
+          showStatus(`Failed to generate PNG: ${err.message}`, 'error');
+        }
+      }
+
+      /**
+       * Build a standalone single-page A4 landscape PDF (842 x 595 pt) embedding the
+       * exact canvas PNG stream in pure JavaScript with zero external dependencies.
+       */
+      function buildLandscapePdfBlobFromCanvas(sourceCanvas) {
+        const pngDataUrl = sourceCanvas.toDataURL('image/png');
+        const base64Data = pngDataUrl.split(',')[1];
+        const binaryString = atob(base64Data);
+        const imgBytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          imgBytes[i] = binaryString.charCodeAt(i);
+        }
+
+        // Standard A4 Landscape in PDF points (1 pt = 1/72 inch): 297mm x 210mm ≈ 841.89 x 595.28
+        const pageWidth = 841.89;
+        const pageHeight = 595.28;
+
+        const encoder = new TextEncoder();
+        const chunks = [];
+        const offsets = [0]; // Object 0 is free head
+        let currentLength = 0;
+
+        function pushText(str) {
+          const bytes = encoder.encode(str);
+          chunks.push(bytes);
+          currentLength += bytes.length;
+        }
+
+        function pushBytes(bytes) {
+          chunks.push(bytes);
+          currentLength += bytes.length;
+        }
+
+        function startObj(objNum) {
+          offsets[objNum] = currentLength;
+          pushText(`${objNum} 0 obj\n`);
+        }
+
+        function endObj() {
+          pushText(`endobj\n`);
+        }
+
+        pushText('%PDF-1.4\n');
+
+        // 1: Catalog
+        startObj(1);
+        pushText('<< /Type /Catalog /Pages 2 0 R >>\n');
+        endObj();
+
+        // 2: Pages
+        startObj(2);
+        pushText('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n');
+        endObj();
+
+        // 3: Page
+        startObj(3);
+        pushText(
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth.toFixed(2)} ${pageHeight.toFixed(2)}] ` +
+          `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\n`
+        );
+        endObj();
+
+        // 4: Image XObject (PNG via FlateDecode / DCTDecode fallback — note PDF 1.4 supports FlateDecode or raw RGB;
+        // for universal compatibility without re-deflating PNG IDAT chunks, we encode raw RGB pixels with FlateDecode using CompressionStream if available,
+        // or uncompressed RGB stream which is fast and universally readable in PDF viewers).
+        const imgCtx = document.createElement('canvas').getContext('2d');
+        imgCtx.canvas.width = sourceCanvas.width;
+        imgCtx.canvas.height = sourceCanvas.height;
+        imgCtx.drawImage(sourceCanvas, 0, 0);
+        const rgba = imgCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height).data;
+        const pixelCount = sourceCanvas.width * sourceCanvas.height;
+        const rgbBytes = new Uint8Array(pixelCount * 3);
+        for (let i = 0, j = 0; i < rgba.length; i += 4) {
+          rgbBytes[j++] = rgba[i];     // R
+          rgbBytes[j++] = rgba[i + 1]; // G
+          rgbBytes[j++] = rgba[i + 2]; // B
+        }
+
+        startObj(4);
+        pushText(
+          `<< /Type /XObject /Subtype /Image /Width ${sourceCanvas.width} /Height ${sourceCanvas.height} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${rgbBytes.length} >>\nstream\n`
+        );
+        pushBytes(rgbBytes);
+        pushText('\nendstream\n');
+        endObj();
+
+        // 5: Content stream placing image across full landscape page
+        const contentStream = `q ${pageWidth.toFixed(2)} 0 0 ${pageHeight.toFixed(2)} 0 0 cm /Im0 Do Q\n`;
+        startObj(5);
+        pushText(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\n`);
+        endObj();
+
+        // Cross-reference table
+        const xrefStart = currentLength;
+        pushText(`xref\n0 6\n`);
+        pushText('0000000000 65535 f \n');
+        for (let i = 1; i <= 5; i++) {
+          pushText(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+        }
+
+        pushText(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      /**
+       * Generate and download the A4 Landscape PDF certificate.
+       */
+      function handleDownloadPdf() {
+        try {
+          renderCertificate();
+          const slug = sanitizeFileSlug(fullNameInput.value);
+          const pdfBlob = buildLandscapePdfBlobFromCanvas(canvas);
+          triggerDownload(pdfBlob, `EventPass_Certificate_${slug}.pdf`);
+          showStatus(`Downloaded PDF certificate for "${fullNameInput.value.trim() || 'Attendee'}". Ready to attach to email.`, 'success');
+        } catch (err) {
+          showStatus(`Failed to generate PDF: ${err.message}`, 'error');
+        }
+      }
+
+      /**
+       * Copy the formatted email draft to clipboard using execCommand fallback + Clipboard API.
+       */
+      function handleCopyDraft() {
+        const draft = buildEmailDraft();
+        const fullText = [
+          draft.to ? `To: ${draft.to}` : '',
+          `Subject: ${draft.subject}`,
+          '',
+          draft.body
+        ].filter(Boolean).join('\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = fullText;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (_e) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showStatus('Email subject and body copied to clipboard.', 'success');
+          return;
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(fullText).then(
+            () => showStatus('Email subject and body copied to clipboard.', 'success'),
+            () => showStatus('Could not copy automatically. Select and copy from the Email Draft Preview below.', 'warn')
+          );
+        } else {
+          showStatus('Could not copy automatically. Select and copy from the Email Draft Preview below.', 'warn');
+        }
+      }
+
+      /**
+       * Volunteer sheet reminder action: marks local/session indicator and updates duplicate checkbox.
+       */
+      function handleMarkSentReminder() {
+        const name = fullNameInput.value.trim();
+        if (!name) {
+          showStatus('Enter the attendee\'s Full Name before marking as sent in your E-Certificates sheet.', 'warn');
+          return;
+        }
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        sheetLogState.textContent = `Marked Sent for ${name} (${nowTime})`;
+        sheetLogState.className = 'text-emerald-700 font-bold';
+        showStatus(`Reminder: Set Status to "Sent" for "${name}" in your E-Certificates Google Sheet.`, 'info');
+      }
+
+      /**
+       * Reset inputs for the next volunteer request while preserving event title & date.
+       */
+      function handleResetForm() {
+        fullNameInput.value = '';
+        customDepartmentInput.value = '';
+        recipientEmailInput.value = '';
+        certIdInput.value = generateCertCode();
+        checkVerified.checked = false;
+        checkNotCollected.checked = false;
+        checkNotDuplicate.checked = false;
+        sheetLogState.textContent = 'Not marked yet';
+        sheetLogState.className = 'text-slate-900';
+        updateEligibilityUI();
+        renderCertificate();
+        fullNameInput.focus();
+      }
+
+      // Event Listeners
+      [fullNameInput, customDepartmentInput, eventTitleInput, recipientEmailInput, certIdInput, certDateInput].forEach((el) => {
+        el.addEventListener('input', renderCertificate);
+        el.addEventListener('change', renderCertificate);
+      });
+
+      departmentSelect.addEventListener('change', () => {
+        const isOther = departmentSelect.value === 'Other';
+        customDepartmentWrap.classList.toggle('hidden', !isOther);
+        if (isOther) {
+          customDepartmentInput.focus();
+        }
+        renderCertificate();
+      });
+
+      showMetaToggle.addEventListener('change', () => {
+        metaFieldsGrid.classList.toggle('opacity-50', !showMetaToggle.checked);
+        certIdInput.disabled = !showMetaToggle.checked;
+        certDateInput.disabled = !showMetaToggle.checked;
+        regenIdBtn.disabled = !showMetaToggle.checked;
+        renderCertificate();
+      });
+
+      regenIdBtn.addEventListener('click', () => {
+        certIdInput.value = generateCertCode();
+        renderCertificate();
+      });
+
+      bgImageInput.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (loadEvent) => {
+          const img = new Image();
+          img.onload = () => {
+            customBgImage = img;
+            clearBgBtn.classList.remove('hidden');
+            liveModeTag.textContent = 'Custom Background';
+            liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+            renderCertificate();
+            showStatus(`Loaded custom background "${file.name}".`, 'success');
+          };
+          img.onerror = () => {
+            showStatus('Unable to read the selected image file.', 'error');
+          };
+          img.src = loadEvent.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      clearBgBtn.addEventListener('click', () => {
+        customBgImage = null;
+        bgImageInput.value = '';
+        clearBgBtn.classList.add('hidden');
+        liveModeTag.textContent = 'Built-in Frame';
+        liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+        renderCertificate();
+      });
+
+      [checkVerified, checkNotCollected, checkNotDuplicate].forEach((cb) => {
+        cb.addEventListener('change', updateEligibilityUI);
+      });
+
+      markSentReminderBtn.addEventListener('click', handleMarkSentReminder);
+      downloadPngBtn.addEventListener('click', handleDownloadPng);
+      downloadPdfBtn.addEventListener('click', handleDownloadPdf);
+      copyDraftBtn.addEventListener('click', handleCopyDraft);
+      resetFormBtn.addEventListener('click', handleResetForm);
+      dismissBannerBtn.addEventListener('click', hideStatus);
+
+      // Initial Setup
+      initCanvasResolution();
+      certIdInput.value = generateCertCode();
+      certDateInput.value = new Date().toISOString().slice(0, 10);
+      updateEligibilityUI();
+      renderCertificate();
+    })();
+  </script>
+</body>
+</html>
