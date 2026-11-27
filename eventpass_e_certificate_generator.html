@@ -133,14 +133,55 @@
             <!-- Event Title Customization -->
             <div>
               <label for="eventTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Event / Program Title
+                Certificate Heading
               </label>
               <input
                 type="text"
                 id="eventTitleInput"
-                value="Annual Tech & Innovation Summit"
+                value="CERTIFICATE OF PARTICIPATION"
                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               />
+            </div>
+
+            <!-- Subtitle / Citation Line -->
+            <div>
+              <label for="subtitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Subtitle / Citation Line
+              </label>
+              <input
+                type="text"
+                id="subtitleInput"
+                value="This certificate is proudly presented to"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
+
+            <!-- Signatory / Issuing Authority Input (defaults to blank; draws nothing if empty) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="signatoryInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Signatory <span class="text-slate-400 font-normal normal-case">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="signatoryInput"
+                  placeholder="Leave blank for none"
+                  autocomplete="off"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                />
+              </div>
+              <div>
+                <label for="signatoryRoleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Signatory Role <span class="text-slate-400 font-normal normal-case">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="signatoryRoleInput"
+                  placeholder="e.g., Event Convener"
+                  autocomplete="off"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                />
+              </div>
             </div>
 
             <!-- Optional Recipient Email -->
@@ -157,77 +198,155 @@
               />
             </div>
 
-            <!-- Optional Certificate ID & Date Toggle -->
-            <div class="pt-1 border-t border-slate-100">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  Certificate ID &amp; Date
-                </span>
-                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    id="showMetaToggle"
-                    checked
-                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
-                  />
-                  Show on Certificate
-                </label>
-              </div>
+            <!-- Optional Certificate ID & Date Toggles -->
+            <div class="pt-2 border-t border-slate-100 space-y-2.5">
+              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Optional Certificate Metadata
+              </span>
 
-              <div id="metaFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="certIdInput" class="block text-[11px] font-medium text-slate-500 mb-1">
-                    Certificate ID
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none mb-2">
+                    <input
+                      type="checkbox"
+                      id="showIdToggle"
+                      checked
+                      class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
+                    />
+                    Show Certificate ID
                   </label>
                   <div class="flex gap-1.5">
                     <input
                       type="text"
                       id="certIdInput"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <button
                       type="button"
                       id="regenIdBtn"
                       title="Generate new reference code"
-                      class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition shrink-0"
+                      class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition shrink-0"
                     >
                       New
                     </button>
                   </div>
                 </div>
 
-                <div>
-                  <label for="certDateInput" class="block text-[11px] font-medium text-slate-500 mb-1">
-                    Issue Date
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none mb-2">
+                    <input
+                      type="checkbox"
+                      id="showDateToggle"
+                      checked
+                      class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
+                    />
+                    Show Issue Date
                   </label>
                   <input
                     type="date"
                     id="certDateInput"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
             </div>
 
-            <!-- Optional Custom Background Template Upload -->
-            <div class="pt-1 border-t border-slate-100">
-              <div class="flex items-center justify-between mb-1.5">
+            <!-- Custom Design, Overlay Mode, Text Color & Position Controls -->
+            <div class="pt-2 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
                 <label for="bgImageInput" class="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  Custom Background Image <span class="text-slate-400 font-normal normal-case">(Optional)</span>
+                  Custom Design &amp; Alignment
                 </label>
                 <button type="button" id="clearBgBtn" class="hidden text-xs font-semibold text-rose-600 hover:underline">
                   Remove Image
                 </button>
               </div>
+
+              <!-- Event Template Preset Selector (loads preset background/theme/offsets) -->
+              <div>
+                <label for="eventPresetSelect" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Event Design Preset
+                </label>
+                <select
+                  id="eventPresetSelect"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                >
+                  <option value="classic">Classic Light (Default)</option>
+                  <option value="midnight">Midnight Gold (Built-in Theme)</option>
+                  <option value="emerald">University Emerald (Built-in Theme)</option>
+                  <option value="canva_shell">Canva Blank Shell (Overlay Mode)</option>
+                </select>
+                <p id="presetHintText" class="text-[11px] text-slate-500 mt-1">
+                  Clean white &amp; navy certificate frame.
+                </p>
+              </div>
+
               <input
                 type="file"
                 id="bgImageInput"
                 accept="image/png,image/jpeg,image/webp"
                 class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100 cursor-pointer"
               />
-              <p class="text-[11px] text-slate-500 mt-1">
-                Upload a Canva/custom background image (1600×1131 recommended) to overlay the name, department, and details directly on top.
-              </p>
+
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+                <div>
+                  <span class="block text-xs font-semibold text-slate-800">Overlay Mode (Text Only)</span>
+                  <span class="block text-[11px] text-slate-500">Hides built-in borders, badge &amp; default header for Canva backgrounds</span>
+                </div>
+                <input
+                  type="checkbox"
+                  id="overlayModeToggle"
+                  class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 shrink-0"
+                />
+              </label>
+
+              <!-- Text Color Theme -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-xs font-semibold text-slate-600">Text Color:</span>
+                <div class="flex items-center gap-1.5">
+              <!-- Full-Spectrum Text Color Picker -->
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <label for="customTextColorInput" class="text-xs font-semibold text-slate-600">
+                  Text Color:
+                </label>
+                <div class="flex items-center gap-2">
+                  <span id="textColorHexLabel" class="text-xs font-mono text-slate-600 bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg">
+                    #0F172A
+                  </span>
+                  <input
+                    type="color"
+                    id="customTextColorInput"
+                    value="#0f172a"
+                    title="Pick any text color from the spectrum"
+                    class="w-9 h-8 rounded-lg border border-slate-300 cursor-pointer bg-white p-0.5"
+                  />
+                </div>
+              </div>
+
+              <!-- Vertical Position Nudges -->
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <div>
+                  <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-0.5">
+                    <span>Name Y</span>
+                    <span id="nameYVal">0</span>
+                  </div>
+                  <input type="range" id="nameYOffset" min="-180" max="180" value="0" class="w-full accent-blue-600" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-0.5">
+                    <span>Dept Y</span>
+                    <span id="deptYVal">0</span>
+                  </div>
+                  <input type="range" id="deptYOffset" min="-180" max="180" value="0" class="w-full accent-blue-600" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-0.5">
+                    <span>Sign Y</span>
+                    <span id="signYVal">0</span>
+                  </div>
+                  <input type="range" id="signYOffset" min="-180" max="180" value="0" class="w-full accent-blue-600" />
+                </div>
+              </div>
             </div>
           </form>
         </div>
@@ -394,14 +513,28 @@
       const customDepartmentWrap = document.getElementById('customDepartmentWrap');
       const customDepartmentInput = document.getElementById('customDepartmentInput');
       const eventTitleInput = document.getElementById('eventTitleInput');
+      const subtitleInput = document.getElementById('subtitleInput');
+      const signatoryInput = document.getElementById('signatoryInput');
+      const signatoryRoleInput = document.getElementById('signatoryRoleInput');
       const recipientEmailInput = document.getElementById('recipientEmailInput');
-      const showMetaToggle = document.getElementById('showMetaToggle');
-      const metaFieldsGrid = document.getElementById('metaFieldsGrid');
+      const showIdToggle = document.getElementById('showIdToggle');
+      const showDateToggle = document.getElementById('showDateToggle');
       const certIdInput = document.getElementById('certIdInput');
       const regenIdBtn = document.getElementById('regenIdBtn');
       const certDateInput = document.getElementById('certDateInput');
       const bgImageInput = document.getElementById('bgImageInput');
       const clearBgBtn = document.getElementById('clearBgBtn');
+      const eventPresetSelect = document.getElementById('eventPresetSelect');
+      const presetHintText = document.getElementById('presetHintText');
+      const overlayModeToggle = document.getElementById('overlayModeToggle');
+      const customTextColorInput = document.getElementById('customTextColorInput');
+      const textColorHexLabel = document.getElementById('textColorHexLabel');
+      const nameYOffset = document.getElementById('nameYOffset');
+      const deptYOffset = document.getElementById('deptYOffset');
+      const signYOffset = document.getElementById('signYOffset');
+      const nameYVal = document.getElementById('nameYVal');
+      const deptYVal = document.getElementById('deptYVal');
+      const signYVal = document.getElementById('signYVal');
       const liveModeTag = document.getElementById('liveModeTag');
 
       const checkVerified = document.getElementById('checkVerified');
@@ -427,6 +560,122 @@
 
       // Custom background image state
       let customBgImage = null;
+
+      // Built-in event design presets (supports optional repo image paths like "./templates/bis.png")
+      const EVENT_PRESETS = {
+        classic: {
+          label: 'Classic Light (Default)',
+          hint: 'Clean white & navy certificate frame.',
+          theme: 'classic',
+          overlayMode: false,
+          textColor: '#0f172a',
+          nameY: 0,
+          deptY: 0,
+          signY: 0,
+          bgUrl: ''
+        },
+        midnight: {
+          label: 'Midnight Gold (Built-in Theme)',
+          hint: 'Dark navy & gold layout with light/gold typography.',
+          theme: 'midnight',
+          overlayMode: false,
+          textColor: '#f8fafc',
+          nameY: 0,
+          deptY: 0,
+          signY: 0,
+          bgUrl: ''
+        },
+        emerald: {
+          label: 'University Emerald (Built-in Theme)',
+          hint: 'Deep emerald & crisp cream layout for formal seminars.',
+          theme: 'emerald',
+          overlayMode: false,
+          textColor: '#064e3b',
+          nameY: 0,
+          deptY: 0,
+          signY: 0,
+          bgUrl: ''
+        },
+        canva_shell: {
+          label: 'Canva Blank Shell (Overlay Mode)',
+          hint: 'Hides built-in frame so your uploaded Canva background stays clean.',
+          theme: 'classic',
+          overlayMode: true,
+          textColor: '#0f172a',
+          nameY: 0,
+          deptY: 0,
+          signY: 0,
+          bgUrl: ''
+        }
+      };
+
+      let activeTheme = 'classic';
+
+      /**
+       * Apply a preset by key and optionally load a background image URL if provided.
+       */
+      function applyEventPreset(presetKey, showToast = false) {
+        const preset = EVENT_PRESETS[presetKey] || EVENT_PRESETS.classic;
+        activeTheme = preset.theme || 'classic';
+        eventPresetSelect.value = EVENT_PRESETS[presetKey] ? presetKey : 'classic';
+        presetHintText.textContent = preset.hint;
+
+        overlayModeToggle.checked = Boolean(preset.overlayMode);
+        customTextColorInput.value = preset.textColor;
+        nameYOffset.value = String(preset.nameY || 0);
+        deptYOffset.value = String(preset.deptY || 0);
+        signYOffset.value = String(preset.signY || 0);
+
+        syncModeTag();
+
+        if (preset.bgUrl) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            customBgImage = img;
+            clearBgBtn.classList.remove('hidden');
+            syncModeTag();
+            renderCertificate();
+            if (showToast) {
+              showStatus(`Applied preset "${preset.label}" with template background.`, 'success');
+            }
+          };
+          img.onerror = () => {
+            renderCertificate();
+            if (showToast) {
+              showStatus(`Applied preset "${preset.label}" (template image not found, using canvas theme).`, 'warn');
+            }
+          };
+          img.src = preset.bgUrl;
+        } else {
+          renderCertificate();
+          if (showToast) {
+            showStatus(`Applied preset "${preset.label}".`, 'info');
+          }
+        }
+      }
+
+      /**
+       * Keep the live preview mode badge aligned with Overlay Mode, Custom Image, and Theme.
+       */
+      function syncModeTag() {
+        if (overlayModeToggle.checked) {
+          liveModeTag.textContent = 'Overlay Mode';
+          liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        } else if (customBgImage) {
+          liveModeTag.textContent = 'Custom Background';
+          liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+        } else if (activeTheme === 'midnight') {
+          liveModeTag.textContent = 'Midnight Gold';
+          liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-amber-300 border border-slate-700';
+        } else if (activeTheme === 'emerald') {
+          liveModeTag.textContent = 'University Emerald';
+          liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        } else {
+          liveModeTag.textContent = 'Built-in Frame';
+          liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+        }
+      }
 
       /**
        * Initialize high-resolution backing store for the canvas.
@@ -505,14 +754,14 @@
         const dept = getActiveDepartment() || 'General';
         const eventTitle = eventTitleInput.value.trim() || 'EventPass Event';
         const certId = certIdInput.value.trim();
-        const includeMeta = showMetaToggle.checked;
+        const includeId = showIdToggle.checked && Boolean(certId);
 
-        const subject = `Your E-Certificate — ${eventTitle}${includeMeta && certId ? ` (${certId})` : ''}`;
+        const subject = `Your E-Certificate — ${eventTitle}${includeId ? ` (${certId})` : ''}`;
         const lines = [
           `Hello ${name},`,
           '',
           `Thank you for attending ${eventTitle} (${dept}). Please find your E-Certificate attached as a PDF.`,
-          ...(includeMeta && certId ? [`Certificate Reference ID: ${certId}`] : []),
+          ...(includeId ? [`Certificate Reference ID: ${certId}`] : []),
           '',
           'Best regards,',
           'EventPass Volunteer Team'
@@ -526,7 +775,58 @@
       }
 
       /**
-       * Sync mailto: link and email draft preview card.
+       * Convert hex color (#rrggbb) to rgba() string with alpha.
+       */
+      function hexToRgba(hex, alpha) {
+        const clean = (hex || '#0f172a').replace('#', '');
+        if (clean.length !== 6) return `rgba(15, 23, 42, ${alpha})`;
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      /**
+       * Helper to trace a rounded rectangle path on canvas.
+       */
+      function roundRectPath(context, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        context.beginPath();
+        context.moveTo(x + r, y);
+        context.lineTo(x + width - r, y);
+        context.quadraticCurveTo(x + width, y, x + width, y + r);
+        context.lineTo(x + width, y + height - r);
+        context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        context.lineTo(x + r, y + height);
+        context.quadraticCurveTo(x, y + height, x, y + height - r);
+        context.lineTo(x, y + r);
+        context.quadraticCurveTo(x, y, x + r, y);
+        context.closePath();
+      }
+
+      /**
+       * Draw decorative corner brackets on the built-in frame.
+       */
+      function drawCornerAccent(context, x, y, dirX, dirY) {
+        context.save();
+        context.strokeStyle = '#1d4ed8';
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(x, y + dirY * 42);
+        context.lineTo(x, y + dirY * 12);
+        context.quadraticCurveTo(x, y, x + dirX * 12, y);
+        context.lineTo(x + dirX * 42, y);
+        context.stroke();
+
+        context.fillStyle = '#0284c7';
+        context.beginPath();
+        context.arc(x + dirX * 14, y + dirY * 14, 4, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
+
+      /**
+       * Update mailto link and email draft preview UI.
        */
       function updateMailDraftUI() {
         const draft = buildEmailDraft();
@@ -535,70 +835,22 @@
         draftSubjectPreview.textContent = draft.subject;
         draftBodyPreview.textContent = draft.body;
 
-        const encodedSubject = encodeURIComponent(draft.subject);
-        const encodedBody = encodeURIComponent(draft.body);
-        const encodedTo = encodeURIComponent(draft.to);
-        openMailBtn.href = `mailto:${encodedTo}?subject=${encodedSubject}&body=${encodedBody}`;
+        const mailtoHref = `mailto:${encodeURIComponent(draft.to)}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`;
+        openMailBtn.setAttribute('href', mailtoHref);
       }
 
       /**
-       * Update eligibility badge state based on volunteer checklist.
+       * Update eligibility badge state based on the 3 volunteer verification checkboxes.
        */
       function updateEligibilityUI() {
-        const verified = checkVerified.checked;
-        const notCollected = checkNotCollected.checked;
-        const notDup = checkNotDuplicate.checked;
-
-        if (verified && notCollected && notDup) {
-          eligibilityBadge.textContent = 'Eligible to Issue';
+        const allChecked = checkVerified.checked && checkNotCollected.checked && checkNotDuplicate.checked;
+        if (allChecked) {
+          eligibilityBadge.textContent = 'Ready to Issue';
           eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
-        } else if (!notCollected) {
-          eligibilityBadge.textContent = 'Physical Cert Collected';
-          eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
-        } else if (!notDup) {
-          eligibilityBadge.textContent = 'Possible Duplicate';
-          eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
         } else {
           eligibilityBadge.textContent = 'Confirm Checks';
           eligibilityBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
         }
-      }
-
-      /**
-       * Draw a rounded rectangle path on canvas context.
-       */
-      function roundRectPath(context, x, y, width, height, radius) {
-        const r = Math.min(radius, width / 2, height / 2);
-        context.beginPath();
-        context.moveTo(x + r, y);
-        context.arcTo(x + width, y, x + width, y + height, r);
-        context.arcTo(x + width, y + height, x, y + height, r);
-        context.arcTo(x, y + height, x, y, r);
-        context.arcTo(x, y, x + width, y, r);
-        context.closePath();
-      }
-
-      /**
-       * Draw decorative corner accents on the built-in certificate frame.
-       */
-      function drawCornerAccent(context, x, y, scaleX, scaleY) {
-        context.save();
-        context.translate(x, y);
-        context.scale(scaleX, scaleY);
-        context.strokeStyle = '#1d4ed8';
-        context.lineWidth = 4;
-        context.beginPath();
-        context.moveTo(0, 56);
-        context.lineTo(0, 14);
-        context.quadraticCurveTo(0, 0, 14, 0);
-        context.lineTo(56, 0);
-        context.stroke();
-
-        context.fillStyle = '#0ea5e9';
-        context.beginPath();
-        context.arc(10, 10, 4.5, 0, Math.PI * 2);
-        context.fill();
-        context.restore();
       }
 
       /**
@@ -611,18 +863,37 @@
           const isPlaceholderName = !rawName;
 
           const rawDept = getActiveDepartment();
-          const displayDept = rawDept || 'Department';
-          const isPlaceholderDept = !rawDept;
+          const displayDept = rawDept ? `Department of ${rawDept}` : '';
 
-          const eventTitle = eventTitleInput.value.trim() || 'Annual Tech & Innovation Summit';
-          const showMeta = showMetaToggle.checked;
+          const headingText = eventTitleInput.value.trim();
+          const subtitleText = subtitleInput.value.trim();
+          const signatoryName = signatoryInput.value.trim();
+          const signatoryRole = signatoryRoleInput.value.trim();
+
+          const showId = showIdToggle.checked;
+          const showDate = showDateToggle.checked;
           const certId = certIdInput.value.trim() || 'EP-0000-0000';
-          const formattedDate = formatDisplayDate(certDateInput.value) || 'Date of Issue';
+          const formattedDate = formatDisplayDate(certDateInput.value);
+
+          const isOverlayMode = overlayModeToggle.checked;
+          const primaryColor = customTextColorInput.value || '#0f172a';
+          textColorHexLabel.textContent = primaryColor.toUpperCase();
+          const secondaryColor = hexToRgba(primaryColor, 0.72);
+          const mutedColor = hexToRgba(primaryColor, 0.45);
+          const accentRuleColor = hexToRgba(primaryColor, 0.35);
+
+          const nYShift = Number(nameYOffset.value) || 0;
+          const dYShift = Number(deptYOffset.value) || 0;
+          const sYShift = Number(signYOffset.value) || 0;
+
+          nameYVal.textContent = nYShift > 0 ? `+${nYShift}` : `${nYShift}`;
+          deptYVal.textContent = dYShift > 0 ? `+${dYShift}` : `${dYShift}`;
+          signYVal.textContent = sYShift > 0 ? `+${sYShift}` : `${sYShift}`;
 
           ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
+          // 1. Background Layer
           if (customBgImage) {
-            // Draw uploaded custom background image scaled to cover 1600x1131 cleanly
             const imgRatio = customBgImage.width / customBgImage.height;
             const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
             let drawW = CANVAS_WIDTH;
@@ -638,26 +909,41 @@
               offsetY = (CANVAS_HEIGHT - drawH) / 2;
             }
             ctx.drawImage(customBgImage, offsetX, offsetY, drawW, drawH);
+          } else if (activeTheme === 'midnight') {
+            const bgGrad = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            bgGrad.addColorStop(0, '#090d16');
+            bgGrad.addColorStop(1, '#172554');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+          } else if (activeTheme === 'emerald') {
+            const bgGrad = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            bgGrad.addColorStop(0, '#f0fdf4');
+            bgGrad.addColorStop(1, '#dcfce7');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
           } else {
-            // Default crisp EventPass certificate canvas design
             const bgGrad = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
             bgGrad.addColorStop(0, '#ffffff');
             bgGrad.addColorStop(1, '#f8fafc');
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+          }
 
-            // Outer & inner borders
-            ctx.strokeStyle = '#cbd5e1';
+          // 2. Built-in Borders & Header (only when Overlay Mode is OFF)
+          if (!isOverlayMode) {
+            const outerStroke = activeTheme === 'midnight' ? '#334155' : (activeTheme === 'emerald' ? '#86efac' : '#cbd5e1');
+            const innerStroke = activeTheme === 'midnight' ? '#eab308' : (activeTheme === 'emerald' ? '#047857' : '#1e3a8a');
+
+            ctx.strokeStyle = outerStroke;
             ctx.lineWidth = 3;
             roundRectPath(ctx, 44, 44, CANVAS_WIDTH - 88, CANVAS_HEIGHT - 88, 24);
             ctx.stroke();
 
-            ctx.strokeStyle = '#1e3a8a';
+            ctx.strokeStyle = innerStroke;
             ctx.lineWidth = 2;
             roundRectPath(ctx, 68, 68, CANVAS_WIDTH - 136, CANVAS_HEIGHT - 136, 18);
             ctx.stroke();
 
-            // Corner ornaments
             drawCornerAccent(ctx, 88, 88, 1, 1);
             drawCornerAccent(ctx, CANVAS_WIDTH - 88, 88, -1, 1);
             drawCornerAccent(ctx, 88, CANVAS_HEIGHT - 88, 1, -1);
@@ -670,33 +956,37 @@
             const badgeX = (CANVAS_WIDTH - badgeW) / 2;
             const badgeY = 126;
             roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 22);
-            ctx.fillStyle = '#eff6ff';
+            ctx.fillStyle = activeTheme === 'midnight' ? 'rgba(234, 179, 8, 0.14)' : (activeTheme === 'emerald' ? '#d1fae5' : '#eff6ff');
             ctx.fill();
-            ctx.strokeStyle = '#bfdbfe';
+            ctx.strokeStyle = activeTheme === 'midnight' ? 'rgba(250, 204, 21, 0.45)' : (activeTheme === 'emerald' ? '#6ee7b7' : '#bfdbfe');
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            ctx.fillStyle = '#1d4ed8';
+            ctx.fillStyle = activeTheme === 'midnight' ? '#fde047' : (activeTheme === 'emerald' ? '#065f46' : '#1d4ed8');
             ctx.font = '700 18px Inter, system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('EVENTPASS OFFICIAL', CANVAS_WIDTH / 2, badgeY + badgeH / 2 + 1);
             ctx.restore();
 
-            // Certificate Heading
-            ctx.fillStyle = '#0f172a';
-            ctx.font = '800 54px Inter, system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillText('CERTIFICATE OF PARTICIPATION', CANVAS_WIDTH / 2, 248);
+            if (headingText) {
+              ctx.fillStyle = primaryColor;
+              ctx.font = '800 54px Inter, system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'alphabetic';
+              ctx.fillText(headingText, CANVAS_WIDTH / 2, 248);
+            }
 
-            // Subtitle
-            ctx.fillStyle = '#64748b';
-            ctx.font = '500 24px Inter, system-ui, sans-serif';
-            ctx.fillText('This certificate is proudly presented to', CANVAS_WIDTH / 2, 318);
+            if (subtitleText) {
+              ctx.fillStyle = secondaryColor;
+              ctx.font = '500 24px Inter, system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'alphabetic';
+              ctx.fillText(subtitleText, CANVAS_WIDTH / 2, 318);
+            }
           }
 
-          // Recipient Name (centered & auto-scaled if long)
+          // 3. Recipient Name (centered & auto-scaled if long)
           ctx.save();
           let nameFontSize = 78;
           ctx.font = `800 ${nameFontSize}px Inter, system-ui, sans-serif`;
@@ -706,70 +996,79 @@
             ctx.font = `800 ${nameFontSize}px Inter, system-ui, sans-serif`;
           }
 
-          const nameY = customBgImage ? 515 : 422;
-          ctx.fillStyle = isPlaceholderName ? '#94a3b8' : '#0f172a';
+          const baseNameY = isOverlayMode ? 520 : 445;
+          const nameY = baseNameY + nYShift;
+          ctx.fillStyle = isPlaceholderName ? mutedColor : primaryColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(displayName, CANVAS_WIDTH / 2, nameY);
 
-          // Decorative underline beneath recipient name
-          const lineHalfW = Math.min(420, Math.max(200, ctx.measureText(displayName).width * 0.45));
-          ctx.strokeStyle = '#1d4ed8';
+          // Subtle accent line beneath recipient name
+          const lineHalfW = Math.min(380, Math.max(180, ctx.measureText(displayName).width * 0.45));
+          ctx.strokeStyle = isOverlayMode ? accentRuleColor : '#1d4ed8';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(CANVAS_WIDTH / 2 - lineHalfW, nameY + nameFontSize * 0.62);
-          ctx.lineTo(CANVAS_WIDTH / 2 + lineHalfW, nameY + nameFontSize * 0.62);
+          ctx.moveTo(CANVAS_WIDTH / 2 - lineHalfW, nameY + 56);
+          ctx.lineTo(CANVAS_WIDTH / 2 + lineHalfW, nameY + 56);
           ctx.stroke();
           ctx.restore();
 
-          // Department & Event Context Line
-          ctx.save();
-          const contextY = customBgImage ? 625 : 535;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = '600 26px Inter, system-ui, sans-serif';
-          ctx.fillStyle = isPlaceholderDept ? '#94a3b8' : '#1e3a8a';
-          ctx.fillText(`Department: ${displayDept}`, CANVAS_WIDTH / 2, contextY);
-
-          ctx.font = '500 24px Inter, system-ui, sans-serif';
-          ctx.fillStyle = '#475569';
-          ctx.fillText(`for active participation in ${eventTitle}`, CANVAS_WIDTH / 2, contextY + 48);
-          ctx.restore();
-
-          // Optional Date & Certificate ID block
-          if (showMeta) {
+          // 4. Department Line
+          if (displayDept) {
             ctx.save();
-            const metaY = customBgImage ? 735 : 655;
-            ctx.font = '600 20px Inter, system-ui, sans-serif';
-            ctx.fillStyle = '#64748b';
+            const baseDeptY = isOverlayMode ? 625 : 555;
+            const deptY = baseDeptY + dYShift;
+            ctx.fillStyle = secondaryColor;
+            ctx.font = '600 28px Inter, system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(`Issued on ${formattedDate}   •   Cert ID: ${certId}`, CANVAS_WIDTH / 2, metaY);
+            ctx.fillText(displayDept, CANVAS_WIDTH / 2, deptY);
             ctx.restore();
           }
 
-          // Bottom Signature Line & EventPass Mark (when using built-in frame)
-          if (!customBgImage) {
+          // 5. Optional Signatory Block (draws NOTHING at all when signatoryInput is blank)
+          if (signatoryName) {
             ctx.save();
-            const sigY = 895;
+            const sigY = 895 + sYShift;
             const sigWidth = 320;
             const sigX = (CANVAS_WIDTH - sigWidth) / 2;
 
-            ctx.strokeStyle = '#94a3b8';
+            ctx.strokeStyle = accentRuleColor;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(sigX, sigY);
             ctx.lineTo(sigX + sigWidth, sigY);
             ctx.stroke();
 
-            ctx.fillStyle = '#1e293b';
-            ctx.font = '700 20px Inter, system-ui, sans-serif';
+            ctx.fillStyle = primaryColor;
+            ctx.font = '700 21px Inter, system-ui, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('EventPass Organizing Committee', CANVAS_WIDTH / 2, sigY + 30);
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(signatoryName, CANVAS_WIDTH / 2, sigY + 32);
 
-            ctx.fillStyle = '#64748b';
+            if (signatoryRole) {
+              ctx.fillStyle = secondaryColor;
+              ctx.font = '500 16px Inter, system-ui, sans-serif';
+              ctx.fillText(signatoryRole, CANVAS_WIDTH / 2, sigY + 58);
+            }
+            ctx.restore();
+          }
+
+          // 6. Optional Footer Metadata (Certificate ID & Issue Date)
+          if ((showId && certId) || (showDate && formattedDate)) {
+            ctx.save();
+            ctx.fillStyle = secondaryColor;
             ctx.font = '500 16px Inter, system-ui, sans-serif';
-            ctx.fillText('Authorized E-Certificate', CANVAS_WIDTH / 2, sigY + 56);
+            ctx.textBaseline = 'alphabetic';
+
+            if (showDate && formattedDate) {
+              ctx.textAlign = 'left';
+              ctx.fillText(`Issued: ${formattedDate}`, 120, CANVAS_HEIGHT - 102);
+            }
+            if (showId && certId) {
+              ctx.textAlign = 'right';
+              ctx.fillText(`ID: ${certId}`, CANVAS_WIDTH - 120, CANVAS_HEIGHT - 102);
+            }
             ctx.restore();
           }
 
@@ -1011,6 +1310,8 @@
       function handleResetForm() {
         fullNameInput.value = '';
         customDepartmentInput.value = '';
+        signatoryInput.value = '';
+        signatoryRoleInput.value = '';
         recipientEmailInput.value = '';
         certIdInput.value = generateCertCode();
         checkVerified.checked = false;
@@ -1024,7 +1325,21 @@
       }
 
       // Event Listeners
-      [fullNameInput, customDepartmentInput, eventTitleInput, recipientEmailInput, certIdInput, certDateInput].forEach((el) => {
+      [
+        fullNameInput,
+        customDepartmentInput,
+        eventTitleInput,
+        subtitleInput,
+        signatoryInput,
+        signatoryRoleInput,
+        recipientEmailInput,
+        certIdInput,
+        certDateInput,
+        customTextColorInput,
+        nameYOffset,
+        deptYOffset,
+        signYOffset
+      ].forEach((el) => {
         el.addEventListener('input', renderCertificate);
         el.addEventListener('change', renderCertificate);
       });
@@ -1038,11 +1353,23 @@
         renderCertificate();
       });
 
-      showMetaToggle.addEventListener('change', () => {
-        metaFieldsGrid.classList.toggle('opacity-50', !showMetaToggle.checked);
-        certIdInput.disabled = !showMetaToggle.checked;
-        certDateInput.disabled = !showMetaToggle.checked;
-        regenIdBtn.disabled = !showMetaToggle.checked;
+      showIdToggle.addEventListener('change', () => {
+        certIdInput.disabled = !showIdToggle.checked;
+        regenIdBtn.disabled = !showIdToggle.checked;
+        renderCertificate();
+      });
+
+      showDateToggle.addEventListener('change', () => {
+        certDateInput.disabled = !showDateToggle.checked;
+        renderCertificate();
+      });
+
+      eventPresetSelect.addEventListener('change', () => {
+        applyEventPreset(eventPresetSelect.value, true);
+      });
+
+      overlayModeToggle.addEventListener('change', () => {
+        syncModeTag();
         renderCertificate();
       });
 
@@ -1061,8 +1388,10 @@
           img.onload = () => {
             customBgImage = img;
             clearBgBtn.classList.remove('hidden');
-            liveModeTag.textContent = 'Custom Background';
-            liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+            if (!overlayModeToggle.checked) {
+              liveModeTag.textContent = 'Custom Background';
+              liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+            }
             renderCertificate();
             showStatus(`Loaded custom background "${file.name}".`, 'success');
           };
@@ -1078,8 +1407,10 @@
         customBgImage = null;
         bgImageInput.value = '';
         clearBgBtn.classList.add('hidden');
-        liveModeTag.textContent = 'Built-in Frame';
-        liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+        if (!overlayModeToggle.checked) {
+          liveModeTag.textContent = 'Built-in Frame';
+          liveModeTag.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+        }
         renderCertificate();
       });
 
@@ -1099,7 +1430,16 @@
       certIdInput.value = generateCertCode();
       certDateInput.value = new Date().toISOString().slice(0, 10);
       updateEligibilityUI();
-      renderCertificate();
+
+      // Support optional ?template=<preset_key> URL parameter for event-specific links
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialPreset = urlParams.get('template');
+      if (initialPreset && EVENT_PRESETS[initialPreset]) {
+        applyEventPreset(initialPreset, false);
+      } else {
+        syncModeTag();
+        renderCertificate();
+      }
     })();
   </script>
 </body>
